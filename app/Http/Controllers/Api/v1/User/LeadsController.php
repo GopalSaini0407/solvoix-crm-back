@@ -35,8 +35,9 @@ class LeadsController extends Controller
                 if(!blank($request->value_range))
                 {
                     $valueRange = ['Low'=>[0,50000],'Medium'=>[50001,100000],'High'=>[100001,100000000]];
-                    $leads->whereBetween('lead_value',[]);
+                    $leads->whereBetween('lead_value',$valueRange[$request->value_range]);
                 }
+
 
 
                 return response()->json(['message' => 'Your request processed successfully.']);
@@ -48,3 +49,4 @@ class LeadsController extends Controller
     }
 
 }
+

@@ -1,0 +1,163 @@
+<?php
+
+namespace App\Http\Controllers\Api\v1\User;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
+
+class ContactsController extends Controller
+{
+    public function getContacts (Request $request)
+    {
+        $validator = \Validator::make($request->all(), [
+            'page' => 'required|numeric|min:1',
+            'name' => 'nullable|array',
+            'email' => 'nullable|array',
+            'mobile' => 'nullable|array',
+            'start_date' => 'nullable|date|date_format:Y-m-d',
+            'end_date' => 'nullable|date|date_format:Y-m-d',
+        ])
+            ->stopOnFirstFailure(true);
+        if ($validator->fails()) {
+            return response()->json(['message' => $validator->errors()->first()], 422);
+        }
+        
+        try {
+                $fields = \App\Models\ContactFields::select('field_name')->get()->toArray();
+
+                $fields = array_merge(['name','email','mobile'],$fields);
+
+                $contacts = \App\Models\Contacts::select($fields)->orderBy('name');
+
+                if(!blank($request->name))
+                    $contacts->whereLike('first_name',$request->name.'%');
+
+                if(!blank($request->mobile))
+                    $contacts->whereIn('mobile',$request->mobile);
+
+                if(!blank($request->start_date))
+                {
+                    $end_date = blank($request->start_date)? \Carbon::now():$request->end_date;
+
+                    $contacts->whereBetween(\DB::raw('DATE(created_at)'),[$request->start_date,$end_date]);
+                }
+
+                $contactData = $contacts->paginate(10);
+                return response()->json(['message' => 'Your request processed successfully.','data'=>$contactData]);
+
+            } catch (\Throwable $th) {
+                \Log::error($th);
+                return response()->json(['message' => 'Failed to process your request. Please try again later.'], 422);
+            }
+    }
+
+    public function getContactFormFields (Request $request)
+    {
+        $contactFormFields = [['field_name'=>'name','field_type'=>'String','display_text'=>'Full Name','field_options'=>NULL,'is_required'=>1,'is_multiple'=>0,'placeholder'=>'Enter Contact Full Name','table_name'=>NULL,'table_column'=>NULL,'field_group'=>'Contact Details','priority'=>1],['field_name'=>'email','field_type'=>'String','display_text'=>'Email','field_options'=>NULL,'is_required'=>1,'is_multiple'=>0,'placeholder'=>'Enter Valid Email','table_name'=>NULL,'table_column'=>NULL,'field_group'=>'Contact Details','priority'=>2],['field_name'=>'mobile','field_type'=>'String','display_text'=>'Mobile','field_options'=>NULL,'is_required'=>1,'is_multiple'=>0,'placeholder'=>'Enter Mobile','table_name'=>NULL,'table_column'=>NULL,'field_group'=>'Contact Details','priority'=>3]];
+
+        $contactFormCustomFields = \App\Models\ContactFields::select('field_name','field_type','display_text','field_options','is_required','is_multiple','placeholder','table_name','table_column','field_group','priority')->get()->toArray();
+
+        $allContactFormFields = collect(array_merge($contactFormFields,$contactFormCustomFields));
+        $groupedContactFormFields = $allContactFormFields->groupBy('field_group');
+
+        return response()->json(['message'=>'success','data'=>$groupedContactFormFields]);
+    }
+
+
+    public function saveContact (Request $request)
+    {
+        $validator = \Validator::make($request->all(), [
+            'page' => 'required|numeric|min:1',
+            'name' => 'nullable|array',
+            'email' => 'nullable|array',
+            'mobile' => 'nullable|array',
+            'start_date' => 'nullable|date|date_format:Y-m-d',
+            'end_date' => 'nullable|date|date_format:Y-m-d',
+        ])
+            ->stopOnFirstFailure(true);
+        if ($validator->fails()) {
+            return response()->json(['message' => $validator->errors()->first()], 422);
+        }
+        
+        try {
+
+                $contacts = \App\Models\Contacts::orderBy('name');
+
+                if(!blank($request->name))
+                    $contacts->whereLike('first_name',$request->name.'%');
+
+                if(!blank($request->mobile))
+                    $contacts->whereIn('mobile',$request->mobile);
+
+                if(!blank($request->start_date))
+                {
+                    $end_date = blank($request->start_date)? \Carbon::now():$request->end_date;
+
+                    $contacts->whereBetween(\DB::raw('DATE(created_at)'),[$request->start_date,$end_date]);
+                }
+
+                $contactData = $contacts->paginate(10);
+                return response()->json(['message' => 'Your request processed successfully.','data'=>$contactData]);
+
+            } catch (\Throwable $th) {
+                \Log::error($th);
+                return response()->json(['message' => 'Failed to process your request. Please try again later.'], 422);
+            }
+    }
+
+    public function saveContactField (Request $request)
+    {
+        $validator = \Validator::make($request->all(), [
+            'field_name' => 'required|string|unique:contact_fields',
+            'field_type' => 'required|in:Integer,Decimal,String,LargeText,Options,Date,DateTime,List',
+            'display_text' => 'required|string',
+            'field_options' => 'nullable|',
+            'is_required' => 'required|in:1,0',
+            'is_multiple' => 'nullable|in:1,0',
+            'placeholder' => 'nullable|string',
+            'table_name' => 'nullable',
+            'table_column' => 'nullable',
+            'field_group' => 'nullable|string',
+            'priority' => 'required|numeric|min:1|max:100',
+        ])
+            ->stopOnFirstFailure(true);
+        if ($validator->fails()) {
+            return response()->json(['message' => $validator->errors()->first()], 422);
+        }
+        
+        try {
+                $dataObj = \MyHelper::objFromPost(['field_name','field_type','display_text','field_options','is_required','is_multiple','placeholder','table_name','table_column','field_group','priority']);
+
+                $contactField = new \App\Models\ContactFields();
+                $contactField->field_name = $dataObj->field_name;
+                $contactField->field_type = $dataObj->field_type;
+                $contactField->display_text = $dataObj->display_text;
+                $contactField->field_options = $dataObj->field_options;
+                $contactField->is_required = $dataObj->is_required;
+                $contactField->is_multiple = $dataObj->is_multiple;
+                $contactField->placeholder = $dataObj->placeholder;
+                $contactField->table_name = $dataObj->table_name;
+                $contactField->table_column = $dataObj->table_column;
+                $contactField->field_group = $dataObj->field_group;
+                $contactField->priority = $dataObj->priority;
+                $contactField->save();
+
+                \App\Models\ContactFields::where('field_group',$dataObj->field_group)->whereRaw(\DB::raw('priority >= '.$dataObj->priority.' AND id <> '.$contactField->id))->increment('priority',1);
+
+                $fieldDataType = $dataObj->field_type == 'LargeText'?'Text':( $dataObj->field_type == 'Decimal'?'DECIMAL(10,2)':( $dataObj->field_type == 'Integer'?'INT(10)':( in_array($dataObj->field_type, ['String','Options','List'])?'VARCHAR(255)':( $dataObj->field_type == 'DateTime'?'DATETIME': ($dataObj->field_type == 'Date'?'DATE':'')) ) ) );
+
+                $contactTableColumns = Schema::getColumnListing('contacts');
+                
+                \DB::statement('ALTER TABLE contacts ADD COLUMN '.$dataObj->field_name.' '.$fieldDataType.' NULL AFTER '.$contactTableColumns[count($contactTableColumns)-3]);
+
+                return response()->json(['message' => 'Success.']);
+
+
+        } catch (\Throwable $th) {
+                \Log::error($th);
+                return response()->json(['message' => 'Failed to process your request. Please try again later.'], 422);
+            }
+    }
+}
+

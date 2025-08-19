@@ -20,6 +20,10 @@ Route::namespace('\App\Http\Controllers\Api\v1')
                 Route::get('/profile','AuthController@getUserProfile');
                 Route::post('/profile','AuthController@postUserProfile');
 
+                //Contacts Routes
+                Route::post('/contacts','ContactsController@getContacts');
+                Route::post('/save/contacts/field','ContactsController@saveContactField');
+                Route::get('/get/contacts/fields','ContactsController@getContactFormFields');
                 //Leads Routes
                 Route::post('/leads','LeadsController@getLeads');
 
