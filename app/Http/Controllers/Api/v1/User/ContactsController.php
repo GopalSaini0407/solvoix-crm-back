@@ -12,9 +12,9 @@ class ContactsController extends Controller
     {
         $validator = \Validator::make($request->all(), [
             'page' => 'required|numeric|min:1',
-            'name' => 'nullable|array',
-            'email' => 'nullable|array',
-            'mobile' => 'nullable|array',
+            'name' => 'nullable',
+            'email' => 'nullable',
+            'mobile' => 'nullable',
             'start_date' => 'nullable|date|date_format:Y-m-d',
             'end_date' => 'nullable|date|date_format:Y-m-d',
         ])
@@ -24,22 +24,24 @@ class ContactsController extends Controller
         }
         
         try {
-                $fields = \App\Models\ContactFields::select('field_name')->get()->toArray();
+                $fields = \App\Models\ContactFields::select('field_name')->get()->pluck('field_name')->toArray();
 
                 $fields = array_merge(['name','email','mobile'],$fields);
 
                 $contacts = \App\Models\Contacts::select($fields)->orderBy('name');
 
                 if(!blank($request->name))
-                    $contacts->whereLike('first_name',$request->name.'%');
+                    $contacts->whereLike('name',$request->name.'%');
+
+                if(!blank($request->email))
+                    $contacts->whereLike('email','%'.$request->email.'%');
 
                 if(!blank($request->mobile))
-                    $contacts->whereIn('mobile',$request->mobile);
+                    $contacts->where('mobile',$request->mobile);
 
                 if(!blank($request->start_date))
                 {
-                    $end_date = blank($request->start_date)? \Carbon::now():$request->end_date;
-
+                    $end_date = blank($request->end_date)? \Carbon::now():$request->end_date;
                     $contacts->whereBetween(\DB::raw('DATE(created_at)'),[$request->start_date,$end_date]);
                 }
 
@@ -63,7 +65,6 @@ class ContactsController extends Controller
 
         return response()->json(['message'=>'success','data'=>$groupedContactFormFields]);
     }
-
 
     public function saveContact (Request $request)
     {

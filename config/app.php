@@ -172,6 +172,7 @@ return [
         'DB' => Illuminate\Support\Facades\DB::class,
         'Log' => Illuminate\Support\Facades\Log::class,
         'Hash' => Illuminate\Support\Facades\Hash::class,
+        'Carbon' => Carbon\Carbon::class,
     ],
 
 ];
