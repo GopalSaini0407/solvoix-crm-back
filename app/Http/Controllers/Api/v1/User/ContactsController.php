@@ -109,6 +109,7 @@ class ContactsController extends Controller
             'display_text' => 'required|string',
             'field_options' => 'nullable',
             'is_required' => 'required|in:1,0',
+            'is_email' => 'required|in:1,0',
             'is_multiple' => 'nullable|in:1,0',
             'placeholder' => 'nullable|string',
             'table_name' => 'nullable',
@@ -122,13 +123,14 @@ class ContactsController extends Controller
         }
         
         try {
-                $dataObj = \MyHelper::objFromPost(['field_name','field_type','display_text','field_options','is_required','is_multiple','placeholder','table_name','table_column','field_group','priority']);
+                $dataObj = \MyHelper::objFromPost(['field_name','field_type','display_text','field_options','is_required','is_multiple','placeholder','table_name','table_column','field_group','priority','is_email']);
 
                 $contactField = new \App\Models\ContactFields();
                 $contactField->field_name = $dataObj->field_name;
                 $contactField->field_type = $dataObj->field_type;
                 $contactField->display_text = $dataObj->display_text;
                 $contactField->field_options = $dataObj->field_options;
+                $contactField->is_email = $dataObj->is_email;
                 $contactField->is_required = $dataObj->is_required;
                 $contactField->is_multiple = $dataObj->is_multiple;
                 $contactField->placeholder = $dataObj->placeholder;
