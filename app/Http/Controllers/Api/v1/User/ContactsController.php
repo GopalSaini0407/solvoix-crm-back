@@ -69,30 +69,26 @@ class ContactsController extends Controller
     public function saveContact (Request $request)
     {
 
-        $validator = \Validator::make($request->all(), \MyHelper::createValidationArray($request->all()))
+        $validator = \Validator::make($request->all(), [
+            'name' => 'required',
+            'email' => 'required|email|unique:users',
+            'mobile' => 'required|numeric|unique:users',
+        ])
             ->stopOnFirstFailure(true);
+
         if ($validator->fails()) {
             return response()->json(['message' => $validator->errors()->first()], 422);
         }
         
         try {
+                $dataObj = \MyHelper::objFromPost(['name','email','mobile']);
 
-                $contacts = \App\Models\Contacts::orderBy('name');
-
-                if(!blank($request->name))
-                    $contacts->whereLike('first_name',$request->name.'%');
-
-                if(!blank($request->mobile))
-                    $contacts->whereIn('mobile',$request->mobile);
-
-                if(!blank($request->start_date))
-                {
-                    $end_date = blank($request->start_date)? \Carbon::now():$request->end_date;
-
-                    $contacts->whereBetween(\DB::raw('DATE(created_at)'),[$request->start_date,$end_date]);
-                }
-
-                $contactData = $contacts->paginate(10);
+                $contactData = new \App\Models\ContactFields();
+                $contactData->name = $dataObj->name;
+                $contactData->email = $dataObj->email;
+                $contactData->mobile = $dataObj->mobile;
+                $contactData->save();
+                
                 return response()->json(['message' => 'Your request processed successfully.','data'=>$contactData]);
 
             } catch (\Throwable $th) {
