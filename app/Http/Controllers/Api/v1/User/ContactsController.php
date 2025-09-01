@@ -71,8 +71,8 @@ class ContactsController extends Controller
 
         $validator = \Validator::make($request->all(), [
             'name' => 'required',
-            'email' => 'required|email|unique:users',
-            'mobile' => 'required|numeric|unique:users',
+            'email' => 'required|email|unique:contacts',
+            'mobile' => 'required|numeric|unique:contacts',
         ])
             ->stopOnFirstFailure(true);
 
