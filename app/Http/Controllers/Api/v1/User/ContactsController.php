@@ -70,8 +70,12 @@ class ContactsController extends Controller
     {
 
         $validator = \Validator::make($request->all(), [
-            'name' => 'required',
+            'salutation' => 'required',
+            'first_name' => 'required',
+            'middle_name' => 'nullable',
+            'last_name' => 'required',
             'email' => 'required|email|unique:contacts',
+            'country_code' => 'required',
             'mobile' => 'required|numeric|unique:contacts',
         ])
             ->stopOnFirstFailure(true);
@@ -81,11 +85,16 @@ class ContactsController extends Controller
         }
         
         try {
-                $dataObj = \MyHelper::objFromPost(['name','email','mobile']);
+                $dataObj = \MyHelper::objFromPost(['salutation','first_name','middle_name','last_name','email','mobile','country_code']);
 
-                $contactData = new \App\Models\ContactFields();
-                $contactData->name = $dataObj->name;
+                $contactData = new \App\Models\Contacts();
+                $contactData->salutation = $dataObj->salutation;
+                $contactData->first_name = $dataObj->first_name;
+                $contactData->middle_name = $dataObj->middle_name;
+                $contactData->last_name = $dataObj->last_name;
+                $contactData->name = trim($dataObj->first_name . ' ' . $dataObj->middle_name . ' ' . $dataObj->last_name);;
                 $contactData->email = $dataObj->email;
+                $contactData->country_code = $dataObj->country_code;
                 $contactData->mobile = $dataObj->mobile;
                 $contactData->save();
                 
