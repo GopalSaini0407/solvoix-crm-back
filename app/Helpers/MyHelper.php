@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Mail;
 
 class MyHelper
 {
+   
     public static function objFromPost($fieldArr = []): ?object
     {
         $request = request();
@@ -336,4 +337,56 @@ class MyHelper
 
         return $filename;
     }
+
+    public static function createFieldValidationRule($fieldObj)
+    {
+        $validationRule = '';
+
+        $validationRule .= $fieldObj->is_required?'required|':'nullable|';
+        $validationRule .= $fieldObj->is_multiple?'array|':'';
+        $validationRule .= $fieldObj->is_email?'email|':'';
+
+        $validationRule .= $fieldObj->field_type == 'String'?'string|':($fieldObj->field_type == 'Integer'?'numeric|':($fieldObj->field_type == 'Date'?'date|date_format:Y-m-d':($fieldObj->field_type == 'DateTime'?'date|date_format:Y-m-d H:i:s':'' )));
+
+        if( !blank($fieldObj->table_name) && !blank($fieldObj->table_column) )
+            $validationRule .= 'exists:'.$fieldObj->table_name.",".$fieldObj->table_column."|";
+
+        if($fieldObj->field_type == 'List' || $fieldObj->field_type == 'Options')
+            $validationRule .= "in:".$fieldObj->field_options."|";
+
+        if($fieldObj->field_type == 'File')
+        {
+            if($fieldObj->file_type = "image")
+            {
+                $validationRule .= 'image|';
+                
+                $validationRule .= 'mimes:'.blank($fieldObj->allowed_extensions)?'jpeg,png,jpg':$fieldObj->allowed_extensions."|";
+                $validationRule .= blank($fieldObj->file_size)?'':'max:'.$fieldObj->file_size."|";
+                $validationRule .= $fieldObj->dimensions?'dimensions:width='.$fieldObj->file_width.",height=".$fieldObj->file_height."|":'';
+            }
+            else
+            {
+                $validationRule .= 'mimes:'.$fieldObj->allowed_extensions.'|';
+                $validationRule .= blank($fieldObj->file_size)?'':'max:'.$fieldObj->file_size."|";
+            }
+        }
+
+        return $validationRule;
+    }
+
+
+    public static function createValidationArray()
+    {
+        
+        $rules = [
+                    'name' =>'required|string|max:255',
+                    'email'=>'required|email|unique:contacts',
+                    'mobile'=>'required|numeric|unique:contacts'
+            ];
+
+        $validationRules = \App\Models\ContactFields::select('field_name','validation_rule')->get()->pluck('field_name','validation_rule')->toArray();
+
+        dd(array_merge($rules,$validationRules));
+    }
 }
+

@@ -24,6 +24,7 @@ Route::namespace('\App\Http\Controllers\Api\v1')
                 Route::post('/contacts','ContactsController@getContacts');
                 Route::post('/save/contacts/field','ContactsController@saveContactField');
                 Route::get('/get/contacts/fields','ContactsController@getContactFormFields');
+                Route::post('/save/contact','ContactsController@saveContact');
                 //Leads Routes
                 Route::post('/leads','LeadsController@getLeads');
 

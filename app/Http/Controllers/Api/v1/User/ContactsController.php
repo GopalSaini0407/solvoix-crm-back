@@ -68,14 +68,8 @@ class ContactsController extends Controller
 
     public function saveContact (Request $request)
     {
-        $validator = \Validator::make($request->all(), [
-            'page' => 'required|numeric|min:1',
-            'name' => 'nullable|array',
-            'email' => 'nullable|array',
-            'mobile' => 'nullable|array',
-            'start_date' => 'nullable|date|date_format:Y-m-d',
-            'end_date' => 'nullable|date|date_format:Y-m-d',
-        ])
+
+        $validator = \Validator::make($request->all(), \MyHelper::createValidationArray($request->all()))
             ->stopOnFirstFailure(true);
         if ($validator->fails()) {
             return response()->json(['message' => $validator->errors()->first()], 422);
@@ -111,9 +105,9 @@ class ContactsController extends Controller
     {
         $validator = \Validator::make($request->all(), [
             'field_name' => 'required|string|unique:contact_fields',
-            'field_type' => 'required|in:Integer,Decimal,String,LargeText,Options,Date,DateTime,List',
+            'field_type' => 'required|in:Integer,Decimal,String,LargeText,Options,Date,DateTime,List,File',
             'display_text' => 'required|string',
-            'field_options' => 'nullable|',
+            'field_options' => 'nullable',
             'is_required' => 'required|in:1,0',
             'is_multiple' => 'nullable|in:1,0',
             'placeholder' => 'nullable|string',
@@ -142,6 +136,7 @@ class ContactsController extends Controller
                 $contactField->table_column = $dataObj->table_column;
                 $contactField->field_group = $dataObj->field_group;
                 $contactField->priority = $dataObj->priority;
+                $contactField->validation_rule = \MyHelper::createFieldValidationRule($dataObj);
                 $contactField->save();
 
                 \App\Models\ContactFields::where('field_group',$dataObj->field_group)->whereRaw(\DB::raw('priority >= '.$dataObj->priority.' AND id <> '.$contactField->id))->increment('priority',1);
