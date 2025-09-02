@@ -176,7 +176,7 @@ class ContactsController extends Controller
     public function updateContactField (Request $request)
     {
         $validator = \Validator::make($request->all(), [
-            'field_name' => 'required|string|unique:contact_fields',
+            'field_name' => 'required|string|unique:contact_fields,id,'.$request->id,
             'field_type' => 'required|in:Integer,Decimal,String,LargeText,Options,Date,DateTime,List,File',
             'display_text' => 'required|string',
             'field_options' => 'nullable',
@@ -201,9 +201,9 @@ class ContactsController extends Controller
                 if($dataObj->priority != $contactField->priority || $dataObj->field_group != $contactField->field_group)
                 {
                     if($dataObj->priority < $contactField->priority)
-                        \App\Models\ContactFields::where('field_group',$dataObj->field_group)->whereRaw(\DB::raw('priority >='.$dataObj->priority.'AND priority < '.$contactField->priority))->increment('priority',1);
+                        \App\Models\ContactFields::where('field_group',$dataObj->field_group)->whereRaw(\DB::raw('priority >= '.$dataObj->priority.' AND priority < '.$contactField->priority))->increment('priority',1);
                     else
-                        \App\Models\ContactFields::where('field_group',$dataObj->field_group)->whereRaw(\DB::raw('priority >'.$dataObj->priority.'AND priority <= '.$contactField->priority))->decrement('priority',1);
+                        \App\Models\ContactFields::where('field_group',$dataObj->field_group)->whereRaw(\DB::raw('priority >'.$dataObj->priority.' AND priority <= '.$contactField->priority))->decrement('priority',1);
                     
                     if($dataObj->field_group != $contactField->field_group)
                         \App\Models\ContactFields::where('field_group',$contactField->field_group)->whereRaw(\DB::raw('priority >'.$dataObj->priority))->decrement('priority',1);
@@ -257,9 +257,9 @@ class ContactsController extends Controller
                 if($dataObj->priority != $contactField->priority || $dataObj->field_group != $contactField->field_group)
                 {
                     if($dataObj->priority < $contactField->priority)
-                        \App\Models\ContactFields::where('field_group',$dataObj->field_group)->whereRaw(\DB::raw('priority >='.$dataObj->priority.'AND priority < '.$contactField->priority))->increment('priority',1);
+                        \App\Models\ContactFields::where('field_group',$dataObj->field_group)->whereRaw(\DB::raw('priority >='.$dataObj->priority.' AND priority < '.$contactField->priority))->increment('priority',1);
                     else
-                        \App\Models\ContactFields::where('field_group',$dataObj->field_group)->whereRaw(\DB::raw('priority >'.$dataObj->priority.'AND priority <= '.$contactField->priority))->decrement('priority',1);
+                        \App\Models\ContactFields::where('field_group',$dataObj->field_group)->whereRaw(\DB::raw('priority >'.$dataObj->priority.' AND priority <= '.$contactField->priority))->decrement('priority',1);
                     
                     if($dataObj->field_group != $contactField->field_group)
                         \App\Models\ContactFields::where('field_group',$contactField->field_group)->whereRaw(\DB::raw('priority >'.$dataObj->priority))->decrement('priority',1);
