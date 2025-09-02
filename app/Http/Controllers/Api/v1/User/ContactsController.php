@@ -68,16 +68,30 @@ class ContactsController extends Controller
 
     public function saveContact (Request $request)
     {
-
-        $validator = \Validator::make($request->all(), [
-            'salutation' => 'required',
-            'first_name' => 'required',
-            'middle_name' => 'nullable',
-            'last_name' => 'required',
+        $ruleArr = [
+            'salutation' => 'required|in:Mr.,Mrs.,Miss,Ms,Master,Dr.,Smt.,Shri',
+            'first_name' => 'required|string|max:255',
+            'middle_name' => 'nullable|string|max:255',
+            'last_name' => 'required|string|max:255',
             'email' => 'required|email|unique:contacts',
-            'country_code' => 'required',
+            'country_code' => 'required|string|max:5',
             'mobile' => 'required|numeric|unique:contacts',
-        ])
+        ];
+
+        $postObj = ['salutation','first_name','middle_name','last_name','email','mobile','country_code'];
+
+        $contactFields = \App\Models\ContactFields::select(['field_name', 'validation_rule'])->get();
+
+        if($contactFields->isNotEmpty())
+        {
+            foreach($contactFields as $contactField)
+            {
+                $ruleArr[$contactField->field_name] = $contactField->validation_rule;
+                $postObj[] = $contactField->field_name;
+            }
+        }
+
+        $validator = \Validator::make($request->all(), $ruleArr)
             ->stopOnFirstFailure(true);
 
         if ($validator->fails()) {
@@ -85,17 +99,13 @@ class ContactsController extends Controller
         }
         
         try {
-                $dataObj = \MyHelper::objFromPost(['salutation','first_name','middle_name','last_name','email','mobile','country_code']);
+                $dataObj = \MyHelper::objFromPost($postObj);
 
                 $contactData = new \App\Models\Contacts();
-                $contactData->salutation = $dataObj->salutation;
-                $contactData->first_name = $dataObj->first_name;
-                $contactData->middle_name = $dataObj->middle_name;
-                $contactData->last_name = $dataObj->last_name;
-                $contactData->name = trim($dataObj->first_name . ' ' . $dataObj->middle_name . ' ' . $dataObj->last_name);;
-                $contactData->email = $dataObj->email;
-                $contactData->country_code = $dataObj->country_code;
-                $contactData->mobile = $dataObj->mobile;
+
+                foreach($postObj as $postData)
+                    $contactData->$postData = $dataObj->$postData;
+
                 $contactData->save();
                 
                 return response()->json(['message' => 'Your request processed successfully.','data'=>$contactData]);
