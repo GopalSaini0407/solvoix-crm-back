@@ -86,7 +86,9 @@ class ContactsController extends Controller
         {
             foreach($contactFields as $contactField)
             {
-                $ruleArr[$contactField->field_name] = $contactField->validation_rule;
+                if(!blank($contactField->validation_rule))
+                    $ruleArr[$contactField->field_name] = $contactField->validation_rule;
+                
                 $postObj[] = $contactField->field_name;
             }
         }
@@ -213,7 +215,7 @@ class ContactsController extends Controller
                 {
                     $fieldDataType = $dataObj->field_type == 'LargeText'?'Text':( $dataObj->field_type == 'Decimal'?'DECIMAL(10,2)':( $dataObj->field_type == 'Integer'?'INT(10)':( in_array($dataObj->field_type, ['String','Options','List'])?'VARCHAR(255)':( $dataObj->field_type == 'DateTime'?'DATETIME': ($dataObj->field_type == 'Date'?'DATE':'')) ) ) );
                 
-                    \DB::statement('ALTER TABLE contacts CHANGE COLUMN '.$dataObj->field_name.' '.$fieldDataType.' NULL');
+                    \DB::statement('ALTER TABLE contacts CHANGE COLUMN '.$contactField->field_name.' '.$dataObj->field_name.' '.$fieldDataType.' NULL');
                 }
 
                 $contactField->field_name = $dataObj->field_name;
@@ -272,11 +274,31 @@ class ContactsController extends Controller
 
                 return response()->json(['message' => 'Success.']);
 
-
         } catch (\Throwable $th) {
                 \Log::error($th);
                 return response()->json(['message' => 'Failed to process your request. Please try again later.'], 422);
             }
+    }
+
+    public function sampleContactCSV (Request $request)
+    {
+        $fieldNames = [
+            'salutation' => 'required|in:Mr.,Mrs.,Miss,Ms,Master,Dr.,Smt.,Shri',
+            'first_name' => 'required|string|max:255',
+            'middle_name' => 'nullable|string|max:255',
+            'last_name' => 'required|string|max:255',
+            'email' => 'required|email|unique:contacts',
+            'country_code' => 'required|string|max:5',
+            'mobile' => 'required|numeric|unique:contacts',
+        ];
+
+        $contactFields = \App\Models\ContactFields::select(['field_name', 'validation_rule'])->get();
+
+    }
+
+    public function importContactCSV (Request $request)
+    {
+
     }
 }
 
