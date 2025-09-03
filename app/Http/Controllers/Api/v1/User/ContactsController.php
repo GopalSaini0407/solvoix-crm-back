@@ -118,6 +118,70 @@ class ContactsController extends Controller
             }
     }
 
+    public function updateContact (Request $request)
+    {
+        $ruleArr = [
+            'salutation' => 'required|in:Mr.,Mrs.,Miss,Ms,Master,Dr.,Smt.,Shri',
+            'first_name' => 'required|string|max:255',
+            'middle_name' => 'nullable|string|max:255',
+            'last_name' => 'required|string|max:255',
+            'email' => 'required|email|unique:contacts,id,'.$request->id,
+            'country_code' => 'required|string|max:5',
+            'mobile' => 'required|numeric|unique:contacts,id,'.$request->id,
+        ];
+
+        $postObj = ['salutation','first_name','middle_name','last_name','email','mobile','country_code'];
+
+        $contactFields = \App\Models\ContactFields::select(['field_name', 'validation_rule'])->get();
+
+        if($contactFields->isNotEmpty())
+        {
+            foreach($contactFields as $contactField)
+            {
+                if(!blank($contactField->validation_rule))
+                    $ruleArr[$contactField->field_name] = $contactField->validation_rule;
+                
+                $postObj[] = $contactField->field_name;
+            }
+        }
+
+        $validator = \Validator::make($request->all(), $ruleArr)
+            ->stopOnFirstFailure(true);
+
+        if ($validator->fails()) {
+            return response()->json(['message' => $validator->errors()->first()], 422);
+        }
+        
+        try {
+                $dataObj = \MyHelper::objFromPost($postObj);
+
+                $contactData = \App\Models\Contacts::findOrFail($request->id);
+
+                foreach($postObj as $postData)
+                {
+                    if($contactData->$postData != $dataObj->$postData)
+                    {
+                        $contactActivityLog = new \App\Models\ContactActivityLogs();
+                        $contactActivityLog->contact_id = $contactData->id;
+                        $contactActivityLog->field_name = $postData;
+                        $contactActivityLog->old_value = $contactData->$postData;
+                        $contactActivityLog->new_value = $dataObj->$postData;
+                        $contactActivityLog->user_id = auth('api')->user()->id;
+                        $contactActivityLog->save();
+                    }
+                    $contactData->$postData = $dataObj->$postData;
+                }
+
+                $contactData->save();
+                
+                return response()->json(['message' => 'Your request processed successfully.','data'=>$contactData]);
+
+            } catch (\Throwable $th) {
+                \Log::error($th);
+                return response()->json(['message' => 'Failed to process your request. Please try again later.'], 422);
+            }
+    }
+
     public function saveContactField (Request $request)
     {
         $validator = \Validator::make($request->all(), [

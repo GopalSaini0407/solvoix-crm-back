@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         //
         $middleware->alias([
             'auth' => \App\Http\Middleware\Authentication::class,
+            'api_log' => \App\Http\Middleware\StoreAPILogs::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

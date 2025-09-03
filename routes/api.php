@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 
 
 Route::namespace('\App\Http\Controllers\Api\v1')
+    ->middleware('api_log')
     ->prefix('v1')
     ->group(function(){
         Route::namespace('User')
@@ -27,9 +28,10 @@ Route::namespace('\App\Http\Controllers\Api\v1')
                 Route::post('/contacts/field/priority/update/{id}','ContactsController@updateContactFieldPriority');
                 Route::get('/get/contacts/fields','ContactsController@getContactFormFields');
                 Route::post('/save/contact','ContactsController@saveContact');
+                Route::post('/update/contact/{id?}','ContactsController@updateContact');
+               
                 //Leads Routes
                 Route::post('/leads','LeadsController@getLeads');
-
 
             });
         });
