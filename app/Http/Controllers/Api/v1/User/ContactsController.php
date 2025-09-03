@@ -364,5 +364,23 @@ class ContactsController extends Controller
     {
 
     }
+    
+    public function contactActivityLog (Request $request)
+    {
+        $activityLogs = \App\Models\ContactActivityLogs::select(\DB::raw('contact_activity_logs.*,users.name,contact_fields.display_text'))->where('contact_activity_logs.contact_id',$request->id)
+                        ->join('users','users.id','=','contact_activity_logs.user_id')
+                        ->leftJoin('contact_fields','contact_fields.field_name','=','contact_activity_logs.field_name')
+                        ->orderBy('contact_activity_logs.created_at')
+                        ->get();
+
+        $contactActivityLogs = $activityLogs->map(function ($activityLog) {
+                                    $activityLog['log_date'] = date('d M, Y',strtotime($activityLog->created_at));
+                                    $activityLog['log_time'] = date('h:i A',strtotime($activityLog->created_at));
+                                    return $activityLog;
+                                });
+                        
+        return response()->json(['message'=>'success','data'=>$contactActivityLogs]);
+
+    }
 }
 
