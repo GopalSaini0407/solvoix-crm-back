@@ -23,14 +23,15 @@ Route::namespace('\App\Http\Controllers\Api\v1')
 
                 //Contacts Routes
                 Route::post('/contacts','ContactsController@getContacts');
-                Route::post('/save/contacts/field','ContactsController@saveContactField');
-                Route::post('/update/contacts/field/{id}','ContactsController@updateContactField');
-                Route::post('/contacts/field/priority/update/{id}','ContactsController@updateContactFieldPriority');
                 Route::get('/get/contacts/fields','ContactsController@getContactFormFields');
                 Route::post('/save/contact','ContactsController@saveContact');
                 Route::post('/update/contact/{id?}','ContactsController@updateContact');
                 Route::get('/contact/activity/log/{id?}','ContactsController@contactActivityLog');
 
+                //Custom Fields Routes
+                Route::post('/save/custom/field','CustomFieldsController@saveField');
+                Route::post('/update/custom/field/{id}','CustomFieldsController@updateField');
+                Route::post('/custom/field/priority/update/{id}','CustomFieldsController@updateFieldPriority');
                
                 //Leads Routes
                 Route::post('/leads','LeadsController@getLeads');
