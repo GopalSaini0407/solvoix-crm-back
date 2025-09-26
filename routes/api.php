@@ -34,6 +34,8 @@ Route::namespace('\App\Http\Controllers\Api\v1')
                 Route::post('/custom/field/priority/update/{id}','CustomFieldsController@updateFieldPriority');
                
                 //Leads Routes
+                Route::get('/lead-stages','LeadsController@getLeadStages');
+                Route::post('/lead-stage/add','LeadsController@postAddLeadStage');
                 Route::post('/leads','LeadsController@getLeads');
 
             });

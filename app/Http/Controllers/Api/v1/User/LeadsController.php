@@ -8,6 +8,50 @@ use Illuminate\Support\Facades\Schema;
 
 class LeadsController extends Controller
 {
+    public function getLeadStages (Request $request)
+    {
+        try{
+                return response()->json(['message' => 'Your request processed successfully.','data'=>\App\Models\LeadStages::where('is_active',1)->orderBy('priority')->get()]);
+
+        } catch (\Throwable $th) {
+                \Log::error($th);
+                return response()->json(['message' => 'Failed to process your request. Please try again later.'], 422);
+            }
+    }
+
+    public function postAddLeadStage (Request $request)
+    {
+        $validator = \Validator::make($request->all(), [
+            'stage_name' => 'required|string|unique:lead_stages',
+            'priority' => 'required|numeric|min:1',
+            'is_default' => 'nullable|numeric',
+            'color_code' => 'required|string',
+        ])
+            ->stopOnFirstFailure(true);
+        if ($validator->fails()) {
+            return response()->json(['message' => $validator->errors()->first()], 422);
+        }
+
+        try{
+
+            $dataObj = \MyHelper::objFromPost(['stage_name','priority','is_default','color_code']);
+
+            $leadStage = new \App\Models\LeadStages();
+            $leadStage->stage_name = $dataObj->stage_name;
+            $leadStage->priority = $dataObj->priority;
+            $leadStage->is_default = $dataObj->is_default;
+            $leadStage->color_code = $dataObj->color_code;
+            $leadStage->save();
+
+            return response()->json(['message' => 'Success']);
+
+
+        } catch (\Throwable $th) {
+                \Log::error($th);
+                return response()->json(['message' => 'Failed to process your request. Please try again later.'], 422);
+        }
+    }
+
     public function getLeads (Request $request)
     {
         $validator = \Validator::make($request->all(), [
