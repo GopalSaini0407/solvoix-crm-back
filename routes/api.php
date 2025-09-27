@@ -36,6 +36,8 @@ Route::namespace('\App\Http\Controllers\Api\v1')
                 //Leads Routes
                 Route::get('/lead-stages','LeadsController@getLeadStages');
                 Route::post('/lead-stage/add','LeadsController@postAddLeadStage');
+                Route::post('/lead-stage/update/{id?}','LeadsController@postUpdateLeadStage');
+                Route::post('/lead-stage/changePriority/{id?}','LeadsController@postUpdateLeadStagePriority');
                 Route::post('/leads','LeadsController@getLeads');
 
             });

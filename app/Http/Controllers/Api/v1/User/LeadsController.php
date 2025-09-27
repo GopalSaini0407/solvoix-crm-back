@@ -50,6 +50,71 @@ class LeadsController extends Controller
                 \Log::error($th);
                 return response()->json(['message' => 'Failed to process your request. Please try again later.'], 422);
         }
+    }L
+    public function postUpdateLeadStage (Request $request)
+    {
+        $validator = \Validator::make($request->all(), [
+            'stage_name' => 'required|string|unique:lead_stages,id,'.$request->id,
+            'priority' => 'required|numeric|min:1',
+            'is_default' => 'nullable|numeric',
+            'color_code' => 'required|string',
+        ])
+            ->stopOnFirstFailure(true);
+        if ($validator->fails()) {
+            return response()->json(['message' => $validator->errors()->first()], 422);
+        }
+
+        try{
+
+            $dataObj = \MyHelper::objFromPost(['stage_name','priority','is_default','color_code']);
+
+            $leadStage = \App\Models\LeadStages::findOrFail($request->id);
+            $leadStage->stage_name = $dataObj->stage_name;
+            $leadStage->priority = $dataObj->priority;
+            $leadStage->is_default = $dataObj->is_default;
+            $leadStage->color_code = $dataObj->color_code;
+            $leadStage->save();
+
+            return response()->json(['message' => 'Success']);
+
+
+        } catch (\Throwable $th) {
+                \Log::error($th);
+                return response()->json(['message' => 'Failed to process your request. Please try again later.'], 422);
+        }
+    }
+
+    public function postUpdateLeadStagePriority (Request $request)
+    {
+        $validator = \Validator::make($request->all(), [
+            'priority' => 'required|numeric|min:1',
+        ])
+            ->stopOnFirstFailure(true);
+        if ($validator->fails()) {
+            return response()->json(['message' => $validator->errors()->first()], 422);
+        }
+
+        try{
+
+            $dataObj = \MyHelper::objFromPost(['priority']);
+
+            $leadStage = \App\Models\LeadStages::findOrFail($request->id);
+
+            if($dataObj->priority < $leadStage->priority)
+                \App\Models\LeadStages::whereRaw(\DB::raw('priority >= '.$dataObj->priority.' AND priority < '.$leadStage->priority))->increment('priority',1);
+            else
+                \App\Models\LeadStages::whereRaw(\DB::raw('priority >'.$dataObj->priority.' AND priority <= '.$leadStage->priority))->decrement('priority',1);
+
+            $leadStage->priority = $dataObj->priority;
+            $leadStage->save();
+
+            return response()->json(['message' => 'Success']);
+
+
+        } catch (\Throwable $th) {
+                \Log::error($th);
+                return response()->json(['message' => 'Failed to process your request. Please try again later.'], 422);
+        }
     }
 
     public function getLeads (Request $request)
@@ -103,9 +168,9 @@ class LeadsController extends Controller
     {
         $contactFormFields = [['field_name'=>'name','field_type'=>'String','display_text'=>'Full Name','field_options'=>NULL,'is_required'=>1,'is_multiple'=>0,'placeholder'=>'Enter Contact Full Name','table_name'=>NULL,'table_column'=>NULL,'field_group'=>'Contact Details','priority'=>1],['field_name'=>'email','field_type'=>'String','display_text'=>'Email','field_options'=>NULL,'is_required'=>1,'is_multiple'=>0,'placeholder'=>'Enter Valid Email','table_name'=>NULL,'table_column'=>NULL,'field_group'=>'Contact Details','priority'=>2],['field_name'=>'mobile','field_type'=>'String','display_text'=>'Mobile','field_options'=>NULL,'is_required'=>1,'is_multiple'=>0,'placeholder'=>'Enter Mobile','table_name'=>NULL,'table_column'=>NULL,'field_group'=>'Contact Details','priority'=>3]];
 
-        $contactFormCustomFields = \App\Models\ContactFields::select('field_name','field_type','display_text','field_options','is_required','is_multiple','placeholder','table_name','table_column','field_group','priority')->get()->toArray();
+        $contactFormleadStages = \App\Models\ContactFields::select('field_name','field_type','display_text','field_options','is_required','is_multiple','placeholder','table_name','table_column','field_group','priority')->get()->toArray();
 
-        $allContactFormFields = collect(array_merge($contactFormFields,$contactFormCustomFields));
+        $allContactFormFields = collect(array_merge($contactFormFields,$contactFormleadStages));
         $groupedContactFormFields = $allContactFormFields->groupBy('field_group');
 
         return response()->json(['message'=>'success','data'=>$groupedContactFormFields]);
