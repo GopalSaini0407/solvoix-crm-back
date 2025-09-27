@@ -50,7 +50,8 @@ class LeadsController extends Controller
                 \Log::error($th);
                 return response()->json(['message' => 'Failed to process your request. Please try again later.'], 422);
         }
-    }L
+    }
+    
     public function postUpdateLeadStage (Request $request)
     {
         $validator = \Validator::make($request->all(), [
