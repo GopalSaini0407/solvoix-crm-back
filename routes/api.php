@@ -26,11 +26,13 @@ Route::namespace('\App\Http\Controllers\Api\v1')
                 Route::get('/get/contacts/fields','ContactsController@getContactFormFields');
                 Route::post('/save/contact','ContactsController@saveContact');
                 Route::post('/update/contact/{id?}','ContactsController@updateContact');
+                Route::get('/contact/delete/{id?}','ContactsController@deleteContact');
+                Route::get('/contact/export/csv','ContactsController@exportContactCSV');
                 Route::get('/contact/activity/log/{id?}','ContactsController@contactActivityLog');
 
                 //Custom Fields Routes
                 Route::post('/save/custom/field','CustomFieldsController@saveField');
-                Route::post('/update/custom/field/{id}','CustomFieldsController@updateField');
+                Route::post('/update/custom/field','CustomFieldsController@updateField');
                 Route::post('/custom/field/priority/update/{id}','CustomFieldsController@updateFieldPriority');
                
                 //Leads Routes
@@ -38,8 +40,17 @@ Route::namespace('\App\Http\Controllers\Api\v1')
                 Route::post('/lead-stage/add','LeadsController@postAddLeadStage');
                 Route::post('/lead-stage/update/{id?}','LeadsController@postUpdateLeadStage');
                 Route::post('/lead-stage/changePriority/{id?}','LeadsController@postUpdateLeadStagePriority');
+                Route::get('/lead-channels','LeadChannelsController@getLeadChannels');
+                Route::post('/lead-channels/add','LeadChannelsController@postAddLeadChannel');
+                Route::post('/lead-channels/update/{id?}','LeadChannelsController@postUpdateLeadChannel');
                 Route::post('/leads','LeadsController@getLeads');
-
+                Route::post('/leads/add','LeadsController@addLeads');
+                Route::get('/get/leads/fields','LeadsController@getLeadsFormFields');
+                Route::post('/save/lead','LeadsController@saveLead');
+                Route::post('/update/lead/{id?}','LeadsController@updateLead');
+                Route::get('/lead/delete/{id?}','LeadsController@deleteLead');
+                Route::get('/lead/activity/log/{id?}','LeadsController@leadActivityLog');
+                Route::get('/lead/export/csv','LeadsController@exportLeadCSV');
             });
         });
 
